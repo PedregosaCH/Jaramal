@@ -22,7 +22,7 @@ public class Netan : MonoBehaviour
     void Start()
     {
         // Remember the original position of the GameObject
-        //startPosition = transform.position;
+        startPosition = transform.position;
     }
 
     void Update()
@@ -33,9 +33,9 @@ public class Netan : MonoBehaviour
         transform.Rotate(rotationSpeedXWorld * Time.deltaTime, rotationSpeedYWorld * Time.deltaTime, rotationSpeedZWorld * Time.deltaTime, Space.World);
 
         // Create a bobbing motion up and down
-        //timer += Time.deltaTime * bobbingSpeed;
-        //float newY = startPosition.y + Mathf.Sin(timer) * bobbingAmount;
-        //transform.position = new Vector3(transform.position.x, newY, transform.position.z);
+        timer += Time.deltaTime * bobbingSpeed;
+        float newY = startPosition.y + Mathf.Sin(timer) * bobbingAmount;
+        transform.position = new Vector3(transform.position.x, newY, transform.position.z);
     }
 
 
