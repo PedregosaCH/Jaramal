@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class Netan : MonoBehaviour
 {
@@ -15,18 +16,41 @@ public class Netan : MonoBehaviour
     public float bobbingAmount = 0.1f; // Amplitude of bobbing motion
     public float bobbingSpeed = 1f; // Speed of bobbing motion
 
+    [Header("Click Settings")]
+    public float clickScale = 0.9f;
+    public float scaleTransitionSpeed = 10f;
     
     private Vector3 startPosition;
+    private Vector3 startScale;
     private float timer;
+    private bool isPressed;
 
     void Start()
     {
         // Remember the original position of the GameObject
         startPosition = transform.position;
+        startScale = transform.localScale;
     }
 
     void Update()
     {
+        Mouse mouse = Mouse.current;
+        if (mouse != null)
+        {
+            if (mouse.leftButton.wasPressedThisFrame)
+            {
+                isPressed = IsPointerOverObject(mouse.position.ReadValue());
+            }
+
+            if (isPressed && !mouse.leftButton.isPressed)
+            {
+                isPressed = false;
+            }
+        }
+
+        Vector3 targetScale = startScale * (isPressed ? clickScale : 1f);
+        transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * scaleTransitionSpeed);
+
         // Rotate the object around its up axis
         transform.Rotate(rotationSpeedXSelf * Time.deltaTime, rotationSpeedYSelf * Time.deltaTime, rotationSpeedZSelf * Time.deltaTime, Space.Self);
 
@@ -38,5 +62,29 @@ public class Netan : MonoBehaviour
         transform.position = new Vector3(transform.position.x, newY, transform.position.z);
     }
 
+    private bool IsPointerOverObject(Vector2 screenPosition)
+    {
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null)
+        {
+            mainCamera = FindFirstObjectByType<Camera>();
+            if (mainCamera == null)
+            {
+                return false;
+            }
+        }
+
+        Ray pointerRay = mainCamera.ScreenPointToRay(screenPosition);
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        foreach (Renderer objectRenderer in renderers)
+        {
+            if (objectRenderer.bounds.IntersectRay(pointerRay))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
 }
